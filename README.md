@@ -1,6 +1,6 @@
-# To-Do App 📝
+# To-Do App
 
-Aplicação web com front-end e back-end.
+Aplicação web de gerenciamento de tarefas com login, animações e backend em Flask.
 
 ## Tecnologias
 - HTML
@@ -9,12 +9,17 @@ Aplicação web com front-end e back-end.
 - Python (Flask)
 
 ## Funcionalidades
-- Login simples
+- Login de usuário
 - Adicionar tarefas
 - Marcar como concluída
-- Excluir com confirmação
-- Animações
+- Excluir tarefas
+- Exclusão múltipla
+- Animações no layout
+
+## Destaque
+Interface com fundo animado simulando movimento de ondas. (provisório)
 
 ## Como rodar
+1. Execute o backend:
 ```bash
 python app.py
