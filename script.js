@@ -3,6 +3,7 @@ const btnCancelar = document.querySelector("#cancelar");
 const btnConfirmar = document.querySelector("#confirmar");
 
 let tarefaParaExcluir = null;
+let selecionadas = [];
 
 const mensagem = document.querySelector("#mensagem");
 
@@ -79,22 +80,47 @@ async function carregarTarefas() {
 
     dados.forEach((tarefa, index) => {
         const li = document.createElement("li");
-
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
+        checkbox.checked = tarefa.feito || false;
+
+        const btn = document.createElement("button");
+        btn.textContent = "Excluir";
+
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                if (!selecionadas.includes(index)) {
+                    selecionadas.push(index);
+                }
+            } else {
+                const i = selecionadas.indexOf(index);
+                if (i > -1) selecionadas.splice(i, 1);
+            }
+
+            console.log("Selecionadas:", selecionadas); //  debug teste
+        });
+
+        checkbox.addEventListener("change", async () => {
+            await fetch(`http://127.0.0.1:5000/tasks/${index}`, {
+                method: "PUT"
+            });
+
+            carregarTarefas();
+        });
 
         const span = document.createElement("span");
         span.textContent = tarefa.texto || tarefa;
 
-        const btn = document.createElement("button");
-        btn.textContent = "Excluir";
+        if (tarefa.feito) {
+            span.style.textDecoration = "line-through";
+            span.style.opacity = "0.5";
+        }
 
         btn.addEventListener("click", () => {
             modal.classList.remove("hidden");
             tarefaParaExcluir = index;
         });
 
-        // 👇 ESSA PARTE TEM QUE ESTAR AQUI DENTRO
         li.appendChild(checkbox);
         li.appendChild(span);
         li.appendChild(btn);
@@ -102,7 +128,7 @@ async function carregarTarefas() {
         lista.appendChild(li);
 
     }); 
-} // 👈 fecha aqui
+}
 
 // ================= AÇÃO DOS BOTÕES DO MODAL =================
 btnCancelar.addEventListener("click", () => {
@@ -142,5 +168,39 @@ btnConfirmar.addEventListener("click", async () => {
     }
 });
 
+ // ================= EXCLUIR MÚLTIPLAS =================
+    document.querySelector("#excluirSelecionadas")
+    .addEventListener("click", async () => {
+        if (selecionadas.length === 0) {
+            alert("Nenhuma tarefa selecionada");
+            return;
+        }
+
+        const lista = document.querySelector("#lista");
+        selecionadas.sort((a, b) => b - a);
+            for (let i of selecionadas) {
+            const item = lista.children[i];
+            if (item) {
+                item.style.opacity = "0";
+                item.style.transform = "translateX(50px)";
+                item.style.transition = "0.3s";
+            }
+        }
+
+        setTimeout(async () => { //AGUARDA ANIMAÇÃO
+            for (let i of selecionadas) {
+                await fetch(`http://127.0.0.1:5000/tasks/${i}`, {
+                    method: "DELETE"
+                });
+        }
+
+        selecionadas = [];
+
+        carregarTarefas();
+
+        modal.classList.add("hidden"); //FECHA MODAL
+
+        }, 300);
+    });
 // ================= INICIALIZA =================
     carregarTarefas();

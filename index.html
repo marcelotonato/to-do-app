@@ -33,17 +33,97 @@
         body {
             font-family: Arial, sans-serif;
             background: #0f172a;
+            overflow-x: hidden;
+            overflow-y: auto;
             color: white;
             display: flex;
             justify-content: center;
-            align-items: flex-start; /* importante */
+            align-items: flex-start;
             min-height: 100vh;
             padding: 40px 0;
+        }
+/* ANIMAÇÃO DE FUNDO */
+        .background {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to top, #020617, #0f172a);
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 300%;
+            height: 200px;
+            border-radius: 40%;
+        }
+        .wave1 {
+            background: rgba(56, 189, 248, 0.15);
+            animation: waveRight 8s linear infinite;
+        }
+
+        .wave2 {
+            background: rgba(56, 189, 248, 0.1);
+            bottom: 20px;
+            animation: waveLeft 10s linear infinite;
+        }
+
+        .wave3 {
+            background: rgba(56, 189, 248, 0.08);
+            bottom: 40px;
+            animation: waveCrazy 12s ease-in-out infinite;
+        }
+
+       @keyframes wave {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes waveRight {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes waveLeft {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes waveCrazy {
+            0% {
+                transform: translateX(0) translateY(0);
+            }
+            25% {
+                transform: translateX(-15%) translateY(10px);
+            }
+            50% {
+                transform: translateX(-30%) translateY(-5px);
+            }
+            75% {
+                transform: translateX(-15%) translateY(8px);
+            }
+            100% {
+                transform: translateX(0) translateY(0);
+            }
+        }
+
+        @keyframes mover {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         /*container principal */
         .container {
-            width: 350px;
+            width: 100%;
+            max-width: 400px;
+            margin: auto;
             background: #1e293b;
             padding: 25px;
             border-radius: 10px;
@@ -74,7 +154,7 @@
 
         /*inputs*/
         input {
-            width: 90%; /* menor que o container */
+            width: 90%;
             padding: 12px;
             margin-bottom: 12px;
             border: none;
@@ -115,15 +195,10 @@
 
         /*lista*/
         #lista {
-            max-height: 200px;
+            width: 100%;
+            max-height: 250px;
             overflow-y: auto;
             overflow-x: hidden;
-        }
-
-        ul {
-            width: 100%;
-            overflow-x: hidden;
-            list-style: none;
             padding: 0;
         }
 
@@ -147,7 +222,9 @@
             border-radius: 6px;
             display: flex;
             align-items: center;
-            height: 44px; /* 🔥 força alinhamento perfeito */
+            height: 44px;
+            gap: 10px;
+            box-sizing: border-box;
         }
 
         /*botão excluir*/
@@ -188,6 +265,11 @@
             text-align: left;
         }
 
+        li span.concluida {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
         /* modal */
         .modal {
             position: fixed;
@@ -218,7 +300,8 @@
             margin-top: 15px;
             display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .modal-buttons button {
@@ -227,7 +310,8 @@
             border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
-            min-width: 100px;
+            min-width: 120px;
+            font-size: 12px;
         }
 
         #cancelar {
@@ -236,12 +320,18 @@
         }
 
     </style>
+        <div class="background">
+             <div class="wave wave1"></div>
+             <div class="wave wave2"></div>
+             <div class="wave wave3"></div>
+        </div>
         <div id="modal" class="modal hidden">
             <div class="modal-content">
                 <p>Tem certeza que deseja excluir?</p>
                 <div class="modal-buttons">
                     <button id="cancelar">Cancelar</button>
                     <button id="confirmar">Excluir</button>
+                    <button id="excluirSelecionadas">Excluir Selecionados</button>
                 </div>
             </div>
         </div>
